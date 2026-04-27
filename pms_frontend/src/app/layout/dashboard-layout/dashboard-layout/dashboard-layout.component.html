@@ -1,0 +1,23 @@
+<div class="layout">
+
+  <!-- Sidebar -->
+  <app-sidebar
+    [isOpen]="isSidebarOpen">
+  </app-sidebar>
+
+  <!-- Main Area -->
+  <div class="main">
+
+    <!-- Header -->
+    <app-navbar
+      (toggleSidebar)="toggleSidebar()">
+    </app-navbar>
+
+    <!-- Content -->
+    <div class="content">
+      <router-outlet></router-outlet>
+    </div>
+
+  </div>
+
+</div>

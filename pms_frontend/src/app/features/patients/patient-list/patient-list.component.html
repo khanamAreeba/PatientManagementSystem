@@ -1,0 +1,364 @@
+<div class="p-4 space-y-4">
+  <div class="flex justify-between items-center mb-4">
+    <h2 class="text-xl font-bold">Patients</h2>
+
+    <div class="flex gap-2">
+      <ng-container *ngIf="canExport()">
+        <button class="btn btn-outline btn-sm" (click)="exportCsv()">
+          Export CSV
+        </button>
+      </ng-container>
+
+      <button class="btn btn-primary btn-sm" (click)="registerPatient()">
+        Register New Patient
+      </button>
+    </div>
+  </div>
+
+  <div class="card bg-base-100 shadow-md p-4">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+      <input type="text" placeholder="Search Name" class="input input-bordered w-full" [(ngModel)]="filters.name" />
+
+      <select class="select select-bordered w-full" [(ngModel)]="filters.gender">
+        <option value="">All Genders</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+      </select>
+
+      <input type="date" class="input input-bordered w-full" [(ngModel)]="filters.dob_from" />
+
+      <input type="date" class="input input-bordered w-full" [(ngModel)]="filters.dob_to" />
+    </div>
+
+    <div class="flex gap-3 mt-4 justify-end">
+      <button class="btn btn-primary" (click)="applyFilters()">Apply Filters</button>
+      <button class="btn btn-outline" (click)="resetFilters()">Reset Filters</button>
+    </div>
+  </div>
+
+  <div class="card bg-base-100 shadow-md">
+    <div class="overflow-x-auto">
+      <table class="table">
+
+        <thead>
+          <tr>
+            <th>Patient Name</th>
+            <th>DOB</th>
+            <th>Gender</th>
+            <th>Contact</th>
+            <th>Status</th>
+            @if(this.allowFeatures(['Admin']))
+            {
+            <th>Actions</th>
+            }
+          </tr>
+        </thead>
+
+        <tbody>
+
+          @if (patients.length === 0) {
+          <tr>
+            <td colspan="6" class="text-center py-6 text-gray-400">
+              No patients found
+            </td>
+          </tr>
+          }
+
+          @for (patient of patients; track patient.id) {
+          <tr class="cursor-pointer hover:bg-base-200 transition" (click)="selectPatient(patient)">
+
+            <td>
+              {{ patient.first_name }} {{ patient.middle_name }} {{ patient.last_name }}
+            </td>
+
+            <td>{{ patient.date_of_birth | date:'mediumDate' }}</td>
+            <td>{{ patient.gender }}</td>
+            <td>{{ patient.phone }}</td>
+
+            <td>
+              <span class="badge" [ngClass]="{
+                    'badge-success': patient.patient_status === 'Active',
+                    'badge-error': patient.patient_status === 'Inactive'
+                  }">
+                {{ patient.patient_status }}
+              </span>
+            </td>
+
+            @if(this.allowFeatures(['Admin']))
+            {
+            <td>
+              <button class="btn btn-xs btn-error" (click)="openDeleteModal(patient); $event.stopPropagation()">
+                Delete
+              </button>
+            </td>
+            }
+
+          </tr>
+          }
+
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="flex justify-between items-center">
+    <div class="text-sm text-gray-500">
+      Page {{ pagination?.currentPage || 1 }} of {{ pagination?.totalPages || 1 }}
+    </div>
+
+    <div class="join">
+      @for (page of pages; track page) {
+      <button class="join-item btn" [class.btn-active]="filters.page === page" (click)="changePage(page)">
+        {{ page }}
+      </button>
+      }
+    </div>
+  </div>
+
+  @if (selectedPatient) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" (click)="closeDetails()"></div>
+
+    <div
+      class="relative w-full max-w-6xl max-h-[85vh] bg-base-100 rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-fadeIn">
+
+      <div class="flex items-center justify-between px-6 py-4 border-b bg-base-200/40">
+
+        <div>
+          <h2 class="text-lg font-bold">Patient Profile</h2>
+          <p class="text-xs opacity-60">Detailed patient information overview</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button class="btn btn-sm btn-circle btn-ghost" (click)="closeDetails()">
+            ✕
+          </button>
+        </div>
+
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-6">
+
+        <div class="flex items-center justify-between bg-base-200/40 rounded-xl p-4">
+
+          <div class="flex items-center gap-4">
+
+            <div class="avatar placeholder">
+              <div class="bg-primary text-white rounded-full w-16 text-xl">
+                {{ selectedPatient.first_name?.charAt(0) || 'P' }}
+              </div>
+            </div>
+
+            <div>
+              <div class="text-lg font-semibold">
+                {{ selectedPatient.first_name }} {{ selectedPatient.last_name }}
+              </div>
+              <div class="text-sm opacity-60">
+                {{ selectedPatient.email }}
+              </div>
+            </div>
+
+          </div>
+
+          <span class="badge px-3 py-2 text-sm" [ngClass]="{
+              'badge-success': selectedPatient.patient_status === 'Active',
+              'badge-error': selectedPatient.patient_status === 'Inactive'
+            }">
+            {{ selectedPatient.patient_status }}
+          </span>
+
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+          <div class="bg-base-200/30 p-4 rounded-xl space-y-2">
+            <h3 class="font-semibold text-sm opacity-70">CONTACT</h3>
+            <p><span class="opacity-60">Phone:</span> {{ selectedPatient.phone || '-' }}</p>
+            <p><span class="opacity-60">Mobile:</span> {{ selectedPatient.mobile || '-' }}</p>
+            <p><span class="opacity-60">Email:</span> {{ selectedPatient.email || '-' }}</p>
+          </div>
+
+          <div class="bg-base-200/30 p-4 rounded-xl space-y-2">
+            <p><span class="opacity-60">Gender:</span> {{ selectedPatient.gender || '-' }}</p>
+            <p><span class="opacity-60">DOB:</span> {{ selectedPatient.date_of_birth | date:'mediumDate' }}</p>
+            <p><span class="opacity-60">Language:</span> {{ selectedPatient.preferred_language || '-' }}</p>
+          </div>
+
+          <div class="bg-base-200/30 p-4 rounded-xl space-y-2">
+            <h3 class="font-semibold text-sm opacity-70">ADDRESS</h3>
+            <p>{{ selectedPatient.address || '-' }}</p>
+            <p>{{ selectedPatient.city }}, {{ selectedPatient.state }}</p>
+            <p>{{ selectedPatient.country }} - {{ selectedPatient.zip_code }}</p>
+          </div>
+
+          <div class="bg-base-200/30 p-4 rounded-xl md:col-span-2 space-y-2">
+            <h3 class="font-semibold text-sm opacity-70">MEDICAL INFO</h3>
+            <p><span class="opacity-60">Physician:</span> {{ selectedPatient.primary_physician || '-' }}</p>
+            <p><span class="opacity-60">Insurance:</span> {{ selectedPatient.insurance_provider || '-' }}</p>
+            <p><span class="opacity-60">Policy:</span> {{ selectedPatient.insurance_policy_number || '-' }}</p>
+          </div>
+
+          <div class="bg-red-50/10 border border-red-200/20 p-4 rounded-xl space-y-2">
+            <h3 class="font-semibold text-sm text-red-400">EMERGENCY CONTACT</h3>
+            <p>{{ selectedPatient.emergency_contact_name || '-' }}</p>
+            <p>{{ selectedPatient.emergency_contact_phone || '-' }}</p>
+          </div>
+
+        </div>
+        @if(this.allowFeatures(['Admin','FDO']))
+        {
+        <button class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-semibold
+                 hover:bg-blue-700 transition shadow-md hover:shadow-lg
+                  gap-6" (click)="openEdit(selectedPatient)">
+          Update
+        </button>
+        <button class="px-6 py-2.5 rounded-xl bg-blue-600 text-white font-semibold
+                 hover:bg-blue-700 transition shadow-md hover:shadow-lg
+                  gap-2" (click)="registerCase()">
+          Create Case
+        </button>
+        }
+
+      </div>
+    </div>
+  </div>
+  }
+
+  @if (showDeleteModal) {
+  <div class="fixed inset-0 z-[9999] flex items-center justify-center">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+
+    <div class="relative bg-base-100 p-6 rounded-xl w-full max-w-md shadow-2xl z-[10000]">
+
+      <h2 class="text-lg font-bold text-red-500">
+        Delete Patient
+      </h2>
+
+      <p class="mt-2 text-sm">
+        Are you sure you want to delete
+        <b>{{ patientToDelete?.first_name }} {{ patientToDelete?.last_name }}</b>?
+      </p>
+
+      <div class="mt-5 flex justify-end gap-2">
+        <button class="btn btn-outline" (click)="closeDeleteModal()">
+          Cancel
+        </button>
+
+        <button class="btn btn-error" (click)="confirmDelete()">
+          Delete
+        </button>
+      </div>
+
+    </div>
+  </div>
+  }
+
+</div>
+
+@if (isEditMode) {
+<div class="fixed inset-0 z-50 flex items-center justify-center">
+
+  <div class="absolute inset-0 bg-black/50" (click)="closeEdit()"></div>
+
+  <div class="relative w-full max-w-6xl max-h-[85vh] bg-base-100 rounded-2xl shadow-2xl overflow-y-auto p-6 space-y-5">
+
+    <h2 class="text-xl font-bold">Update Patient</h2>
+
+    <div class="grid grid-cols-3 gap-3">
+
+      <input class="input input-bordered" [(ngModel)]="editPatient.first_name" placeholder="First Name" />
+
+      <input class="input input-bordered" [(ngModel)]="editPatient.middle_name" placeholder="Middle Name" />
+
+      <input class="input input-bordered" [(ngModel)]="editPatient.last_name" placeholder="Last Name" />
+
+    </div>
+
+
+    <div class="grid grid-cols-3 gap-3">
+
+      <input class="input input-bordered" [(ngModel)]="editPatient.phone" placeholder="Phone" />
+
+      <input class="input input-bordered" [(ngModel)]="editPatient.mobile" placeholder="Mobile" />
+
+      <input class="input input-bordered" [(ngModel)]="editPatient.email" placeholder="Email" />
+
+    </div>
+
+    <div class="grid grid-cols-3 gap-3">
+
+      <select class="select select-bordered" [(ngModel)]="editPatient.gender">
+        <option>Male</option>
+        <option>Female</option>
+      </select>
+
+      <input type="date" class="input input-bordered" [(ngModel)]="editPatient.date_of_birth" />
+
+      <input class="input input-bordered" [(ngModel)]="editPatient.preferred_language" placeholder="Language" />
+
+    </div>
+
+
+    <div class="grid grid-cols-2 gap-3">
+
+      <input class="input input-bordered" [(ngModel)]="editPatient.address" placeholder="Address" />
+
+      <input class="input input-bordered" [(ngModel)]="editPatient.city" placeholder="City" />
+
+      <input class="input input-bordered" [(ngModel)]="editPatient.state" placeholder="State" />
+
+      <input class="input input-bordered" [(ngModel)]="editPatient.country" placeholder="Country" />
+
+    </div>
+
+    <input class="input input-bordered w-full" [(ngModel)]="editPatient.zip_code" placeholder="Zip Code" />
+
+
+    <div class="grid grid-cols-2 gap-3">
+
+      <input class="input input-bordered" [(ngModel)]="editPatient.primary_physician" placeholder="Physician" />
+
+      <input class="input input-bordered" [(ngModel)]="editPatient.insurance_provider"
+        placeholder="Insurance Provider" />
+
+      <input class="input input-bordered" [(ngModel)]="editPatient.insurance_policy_number"
+        placeholder="Policy Number" />
+
+      <select class="select select-bordered" [(ngModel)]="editPatient.patient_status">
+        <option>Active</option>
+        <option>Inactive</option>
+      </select>
+
+    </div>
+
+
+    <div class="grid grid-cols-2 gap-3">
+
+      <input class="input input-bordered" [(ngModel)]="editPatient.emergency_contact_name"
+        placeholder="Emergency Contact Name" />
+
+      <input class="input input-bordered" [(ngModel)]="editPatient.emergency_contact_phone"
+        placeholder="Emergency Contact Phone" />
+
+    </div>
+
+
+    <div class="flex justify-end gap-2 pt-4">
+
+      <button class="btn btn-outline" (click)="closeEdit()">
+        Cancel
+      </button>
+
+      <button class="btn btn-primary" (click)="updatePatient()">
+        Update Patient
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+}
+
+<router-outlet></router-outlet>

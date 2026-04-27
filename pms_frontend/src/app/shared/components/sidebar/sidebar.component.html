@@ -1,0 +1,165 @@
+<aside class="sidebar" [class.closed]="!isOpen">
+
+  <!-- Logo -->
+  <div class="sb-logo">
+    <div class="logo-mark">+</div>
+    <div class="logo-text-wrap">
+      <span class="logo-title">MedTrack</span>
+      <span class="logo-sub">Patient Management</span>
+    </div>
+  </div>
+
+  <!-- Main Nav -->
+  <nav class="sb-nav">
+
+    <div class="nav-section-label">Main</div>
+
+    <!-- Dashboard — route changes per role -->
+    <a class="nav-item" [routerLink]="dashboardRoute" routerLinkActive="active">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+      </span>
+      <span class="nav-label">Dashboard</span>
+      <span class="nav-tooltip">Dashboard</span>
+    </a>
+
+    <!-- Admin only -->
+    <ng-container *ngIf="isAdmin">
+      <a class="nav-item" routerLink="/doctor-list" routerLinkActive="active">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </span>
+        <span class="nav-label">Manage Doctors</span>
+        <span class="nav-tooltip">Manage Doctors</span>
+      </a>
+
+      <a class="nav-item" routerLink="/fdo-list" routerLinkActive="active">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </span>
+        <span class="nav-label">Manage FDO</span>
+        <span class="nav-tooltip">Manage FDO</span>
+      </a>
+    </ng-container>
+
+    <ng-container *ngIf="isAdminAndFDO">
+    <div class="nav-section-label">Patient care</div>
+
+    <a class="nav-item" routerLink="/patients" routerLinkActive="active">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <line x1="19" y1="8" x2="19" y2="14"/>
+          <line x1="22" y1="11" x2="16" y2="11"/>
+        </svg>
+      </span>
+      <span class="nav-label">Manage Patients</span>
+      <span class="nav-tooltip">Manage Patients</span>
+    </a>
+    </ng-container>
+
+    <ng-container *ngIf="isAdminAndFDO">
+    <a class="nav-item" routerLink="/cases" routerLinkActive="active">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="12" y1="11" x2="12" y2="17"/>
+          <line x1="9" y1="14" x2="15" y2="14"/>
+        </svg>
+      </span>
+      <span class="nav-label">Case List</span>
+      <span class="nav-tooltip">Case List</span>
+    </a>
+    </ng-container>
+
+    <a class="nav-item" routerLink="/appointments" routerLinkActive="active">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+      </span>
+      <span class="nav-label">Appointments</span>
+      <span class="nav-tooltip">Appointments</span>
+    </a>
+
+    <ng-container *ngIf="isAdminAndDoctor">
+    <a class="nav-item" routerLink="/visits" routerLinkActive="active">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+        </svg>
+      </span>
+      <span class="nav-label">Visit List</span>
+      <span class="nav-tooltip">Visit List</span>
+    </a>
+    </ng-container>
+
+  </nav>
+
+  <div class="sb-spacer"></div>
+
+  <!-- Settings — Admin only, pinned to bottom -->
+  <div class="sb-settings" *ngIf="isAdmin">
+
+    <div class="settings-trigger" (click)="toggleSettings()">
+      <span class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.07 4.93a10 10 0 0 1 1.4 13.42M4.93 4.93A10 10 0 0 0 3.53 18.35"/>
+          <path d="M12 2v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M2 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+      </span>
+      <span class="nav-label">Settings</span>
+      <svg class="chevron" [class.open]="isSettingsOpen" viewBox="0 0 24 24"
+           fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+    </div>
+
+    <div class="sub-menu" [class.open]="isSettingsOpen">
+      <a class="sub-item" routerLink="/specialties" routerLinkActive="sub-active">
+        <span class="sub-dot"></span>Manage Specialties
+      </a>
+      <a class="sub-item" routerLink="/locations" routerLinkActive="sub-active">
+        <span class="sub-dot"></span>Manage Practice Locations
+      </a>
+      <a class="sub-item" routerLink="/firms" routerLinkActive="sub-active">
+        <span class="sub-dot"></span>Manage Firms
+      </a>
+      <a class="sub-item" routerLink="/insurances" routerLinkActive="sub-active">
+        <span class="sub-dot"></span>Manage Insurance
+      </a>
+      <a class="sub-item" routerLink="/categories" routerLinkActive="sub-active">
+        <span class="sub-dot"></span>Manage Categories
+      </a>
+    </div>
+
+  </div>
+
+</aside>
